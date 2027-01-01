@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="七大奇蹟：對決" />
+  <meta name="theme-color" content="#120f0c" />
+  <link rel="manifest" href="manifest.json" />
+  <title>七大奇蹟：對決</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>document.documentElement.classList.add("js-title-bg");</script>
+</head>
+<body>
+  <!-- EPIC OIL-PAINTING TITLE SCREEN & ON-DEMAND SETUP CONFIG MODAL -->
+  <div id="setup-overlay" class="overlay title-screen-overlay visible">
+    <!-- Full-bleed oil painting background (5-scene random rotation; CSS title_bg.webp fallback) -->
+    <div class="title-bg-layer" aria-hidden="true">
+      <img id="title-bg-img" class="title-bg-img" alt="" decoding="async" fetchpriority="high" />
+    </div>
+    <!-- Smooth dark sepia-ink scrim (Left->Right on Desktop, Top+Bottom on Mobile) -->
+    <div class="title-scrim" aria-hidden="true"></div>
+    <!-- Lightweight pure-CSS floating warm golden embers & atmospheric dust -->
+    <div class="title-embers" aria-hidden="true">
+      <span class="title-ember e1"></span>
+      <span class="title-ember e2"></span>
+      <span class="title-ember e3"></span>
+      <span class="title-ember e4"></span>
+      <span class="title-ember e5"></span>
+      <span class="title-ember e6"></span>
+      <span class="title-ember e7"></span>
+      <span class="title-ember e8"></span>
+      <span class="title-ember e9"></span>
+      <span class="title-ember e10"></span>
+      <span class="title-ember e11"></span>
+      <span class="title-ember e12"></span>
+      <span class="title-ember e13"></span>
+      <span class="title-ember e14"></span>
+      <span class="title-ember e15"></span>
+      <span class="title-ember e16"></span>
+    </div>
+
+    <!-- Minimalist Frameless Left-Aligned Title & Vertical Menu -->
+    <div class="title-stage">
+      <header class="title-brand">
+        <h1 class="title-main">七大奇蹟：對決</h1>
+        <div class="title-sub-row">
+          <span class="title-ornament-line" aria-hidden="true"></span>
+          <span class="title-sub">7 WONDERS DUEL</span>
+          <span class="title-ornament-line" aria-hidden="true"></span>
+        </div>
+      </header>
+
+      <nav class="title-menu" aria-label="遊戲主選單">
+        <button type="button" id="btn-resume-game" class="title-menu-item is-resume hidden">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">繼續上次對局</span>
+        </button>
+        <button type="button" class="title-menu-item" data-title-action="solo">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">開始單人對決</span>
+        </button>
+        <button type="button" class="title-menu-item" data-title-action="pvp">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">同機雙人對戰</span>
+        </button>
+        <button type="button" class="title-menu-item" data-title-action="online">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">線上連線對戰</span>
+        </button>
+        <button type="button" class="title-menu-item" data-title-action="spectate">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">雙 AI 觀戰對決</span>
+        </button>
+        <button type="button" class="title-menu-item" data-title-action="codex">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">規則與圖鑑</span>
+        </button>
+        <button type="button" class="title-menu-item" data-title-action="audio">
+          <span class="tm-line" aria-hidden="true"></span>
+          <span class="tm-label">音效與設定</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Subtle Bottom-Right Version Tag (Populated from D.GAME_VERSION) -->
+    <button type="button" id="title-version-tag" class="title-version-tag" title="查看版本更新紀錄">v14.7</button>
+
+    <!-- ON-DEMAND TRANSLUCENT DARK PARCHMENT / BLACK-GOLD SETUP CONFIG MODAL -->
+    <div id="setup-config-backdrop" class="setup-config-backdrop hidden" aria-hidden="true">
+      <div class="setup-modal setup-config-modal" role="dialog" aria-modal="true" aria-labelledby="setup-config-title">
+        <div class="setup-config-head">
+          <div class="setup-config-head-text">
+            <div class="setup-config-eyebrow" id="setup-config-eyebrow">7 WONDERS DUEL · 開局配置</div>
+            <h2 class="setup-config-title" id="setup-config-title">開始單人對決</h2>
+          </div>
+          <button type="button" id="btn-close-setup-config" class="setup-config-close" title="返回主頁 (Esc)" aria-label="返回主頁">✕</button>
+        </div>
+
+        <!-- Visually-hidden radios kept in sync for pvp / online / ai_spectate -->
+        <div class="sr-only-radios" aria-hidden="true">
+          <input type="radio" name="gameMode" value="pvp" />
+          <input type="radio" name="gameMode" value="online" />
+          <input type="radio" name="gameMode" value="ai_spectate" />
+        </div>
+
+        <!-- PLAYER NAME PROFILE BAR (Hidden in Dual AI Spectate) -->
+        <div class="my-profile-bar" id="my-profile-bar">
+          <div class="my-profile-main">
+            <label for="inp-my-name">👤 你的玩家名稱</label>
+            <input type="text" id="inp-my-name" placeholder="請輸入你的玩家名稱" maxlength="12" autocomplete="nickname" />
+          </div>
+          <div class="my-profile-hint" id="my-profile-hint">✨ 所有模式通用並自動記住；線上對戰時各自以自身名稱開房或入房，房主無須代對手設定名稱。</div>
+        </div>
+
+        <!-- SOLO AI DIFFICULTY SELECTOR (Shown only when Solo mode opened) -->
+        <div id="solo-difficulty-box" class="setup-box solo-difficulty-box">
+          <h3>⚔️ 選擇 AI 對手難度</h3>
+          <div class="solo-diff-grid">
+            <label class="radio-card">
+              <input type="radio" name="gameMode" value="ai_normal" checked />
+              <div>
+                <strong>標準 AI 對手</strong>
+                <small>平衡攻防策略，隨時練手體驗全擴充節奏</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="gameMode" value="ai_hard" />
+              <div>
+                <strong>大師 AI 對手</strong>
+                <small>雙層預判防守・極力封殺軍事／科技／議會即勝・強攻終局計分</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- PVP PLAYER 2 NAME ROW (Shown only when PvP mode opened) -->
+        <div class="name-row hidden" id="pvp-p2-row">
+          <div class="name-field">
+            <label id="lbl-p2-name" for="inp-p2-name">👥 同機對戰 · 玩家二名稱（後手）</label>
+            <input type="text" id="inp-p2-name" value="玩家二" maxlength="12" />
+          </div>
+        </div>
+
+        <!-- EXPANSION MODULES BOX -->
+        <div class="setup-box setup-exp-box">
+          <h3>🏛️ 擴充模組開關</h3>
+          <div class="setup-exp-grid">
+            <label class="check-card locked">
+              <input type="checkbox" checked disabled />
+              <div>
+                <strong>基本版（奇蹟・軍事・科技・貿易）</strong>
+                <small>三時代金字塔輪抽、奇蹟連鎖與發展標記</small>
+              </div>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="opt-pantheon" checked />
+              <div>
+                <strong>⚡ 萬神殿擴充（Pantheon）</strong>
+                <small>五大神系 15 位神明祭壇、神話／奉獻標記、大聖殿</small>
+              </div>
+            </label>
+            <label class="check-card" id="opt-chinese-pantheon-wrap">
+              <input type="checkbox" id="opt-chinese-pantheon" />
+              <div>
+                <strong>🐉 華夏神系擴充（Pantheon 模組）</strong>
+                <small>加入孫悟空・祝融・西王母（12 抽 5 隨機登場・保留大門）</small>
+              </div>
+            </label>
+            <label class="check-card">
+              <input type="checkbox" id="opt-agora" checked />
+              <div>
+                <strong>🏛️ 廣場擴充（Agora）</strong>
+                <small>元老院六議室政令、13 位參議員、陰謀卡與政治勝利</small>
+              </div>
+            </label>
+            <label class="check-card hypogeum-check-card">
+              <input type="checkbox" id="opt-hypogeum" checked />
+              <div>
+                <strong>🕯️ 暗窟擴充（Hypogeum）</strong>
+                <small>地下黑市盲盒（4/6/8 金）、8 張揭牌者主導／私密暗湧事件、代林庫尤地下城＆佩特拉寶庫</small>
+              </div>
+            </label>
+            <label class="check-card hidden" id="opt-pass-veil-wrap">
+              <input type="checkbox" id="opt-pass-veil" checked />
+              <div>
+                <strong>🕵️ 同機陰謀卡隱藏保護（雙人同機專用）</strong>
+                <small>只隱藏雙方秘密陰謀卡（點按後顯示），免除每回合彈出交機遮罩</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+      <!-- DUAL MASTER AI SPECTATOR SETUP PANEL (Shown when ai_spectate mode selected) -->
+      <div id="spectate-setup-box" class="spectate-setup-box hidden">
+        <div class="spectate-setup-head">
+          <span>🤖×🤖 雙大師 AI 觀戰配置（流派對決・上帝視角・隨時接手）</span>
+        </div>
+        <div class="spectate-style-grid">
+          <div class="spectate-style-col p0">
+            <label for="sel-spec-p1-style">🔵 藍方大師 AI 流派</label>
+            <select id="sel-spec-p1-style">
+              <option value="random" selected>🎲 隨機流派（自動與紅方錯開）</option>
+              <option value="allround">⚖️ 全能大師（均衡攻守・嚴防即勝）</option>
+              <option value="warlord">⚔️ 鐵血霸主（強攻軍事・壓制經濟）</option>
+              <option value="scholar">🔬 科技賢者（搶科技符號・高分發展）</option>
+              <option value="schemer">🏛️ 權謀政客（爭奪元老院・神明與黑市）</option>
+            </select>
+          </div>
+          <div class="spectate-style-col p1">
+            <label for="sel-spec-p2-style">🔴 紅方大師 AI 流派</label>
+            <select id="sel-spec-p2-style">
+              <option value="random" selected>🎲 隨機流派（自動與藍方錯開）</option>
+              <option value="allround">⚖️ 全能大師（均衡攻守・嚴防即勝）</option>
+              <option value="warlord">⚔️ 鐵血霸主（強攻軍事・壓制經濟）</option>
+              <option value="scholar">🔬 科技賢者（搶科技符號・高分發展）</option>
+              <option value="schemer">🏛️ 權謀政客（爭奪元老院・神明與黑市）</option>
+            </select>
+          </div>
+        </div>
+        <div class="spectate-speed-setup">
+          <label for="sel-spec-init-speed">⏯️ 開局預設觀戰節奏（開始前即可設定・局內隨時可改）</label>
+          <select id="sel-spec-init-speed">
+            <option value="step" selected>✋ 單步手動推進（按一下才執行下一步，方便邊看邊思考・推薦！）</option>
+            <option value="slow">🐢 慢速細味（每步約 3.0 秒・從容觀賞）</option>
+            <option value="normal">⚡ 標準觀戰（每步約 1.4 秒・流暢播報）</option>
+            <option value="fast">🚀 極速對局（每步約 0.35 秒・快速模擬）</option>
+          </select>
+        </div>
+        <div class="spectate-opts-row">
+          <label class="spectate-opt-check">
+            <input type="checkbox" id="opt-spec-godview" checked />
+            <span>👁️ 預設開啟上帝視角（公開雙方秘密陰謀卡與暗窟偷看情報，局內可隨時切換）</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- ONLINE ROOM CREATE / JOIN / PUBLIC 5-ROOM LOBBY PANEL (Shown when Online mode selected) -->
+      <div id="online-setup-box" class="online-setup-box hidden">
+        <div id="online-invite-notice" class="online-invite-notice hidden"></div>
+        <div id="online-reconn-banner" class="online-reconn-banner hidden"></div>
+
+        <!-- Per-Turn Countdown Timer & Seat Protection Settings (Online Only!) -->
+        <div class="online-timer-setting">
+          <span class="ots-label">⏱️ 每方每步限時（超時自動由普通 AI 代打 1 步，防卡局／斷線接手）：</span>
+          <div class="ots-pills" id="online-timer-pills">
+            <label class="ots-pill"><input type="radio" name="onlineTurnLimit" value="30" /><span>30 秒</span></label>
+            <label class="ots-pill"><input type="radio" name="onlineTurnLimit" value="45" checked /><span>45 秒（推薦）</span></label>
+            <label class="ots-pill"><input type="radio" name="onlineTurnLimit" value="60" /><span>60 秒</span></label>
+            <label class="ots-pill"><input type="radio" name="onlineTurnLimit" value="0" /><span>不限時</span></label>
+          </div>
+          <span class="ots-label" style="margin-top:8px;">🔒 席位防取代保護（控制別人／新裝置輸入同房號時可否取代在線玩家）：</span>
+          <div class="ots-pills" id="online-seatmode-pills">
+            <label class="ots-pill"><input type="radio" name="onlineSeatMode" value="offline_only" checked /><span>🔒 防取代鎖（離線或主動釋出方可接手・推薦）</span></label>
+            <label class="ots-pill"><input type="radio" name="onlineSeatMode" value="allow_force" /><span>🔓 允許憑房號隨時接手換機</span></label>
+          </div>
+        </div>
+
+        <!-- Public Online Game Lobby (Up to 5 Active Rooms + Auto Expiry + Room Management!) -->
+        <div class="public-lobby-panel" id="public-lobby-panel">
+          <div class="public-lobby-head">
+            <span>🏛️ 線上遊戲大廳（最多 5 場・離線自動下架，支援一鍵管理清理）</span>
+            <div class="public-lobby-head-btns">
+              <button type="button" id="btn-toggle-lobby-mgr" class="btn-sm">⚙️ 管理房間</button>
+              <button type="button" id="btn-refresh-lobby" class="btn-sm">🔄 刷新</button>
+            </div>
+          </div>
+          <div id="public-lobby-list" class="public-lobby-list">
+            <div class="public-lobby-empty">正在搜尋大廳房間……</div>
+          </div>
+        </div>
+
+        <div class="online-split">
+          <div class="online-col">
+            <h4>🏠 建立新房間（做玩家一・房主）</h4>
+            <p>建立後會自動顯示於上方遊戲大廳，同時亦提供 6 位房號與邀請連結！</p>
+            <button type="button" id="btn-online-create" class="btn-gold" style="width:100%;">建立線上房間 →</button>
+          </div>
+          <div class="online-col">
+            <h4>🚀 憑房號加入（做玩家二・訪客）</h4>
+            <div class="online-join-row">
+              <input type="text" id="inp-room-code" placeholder="輸入 6 位房號（如 K7M9P2）" maxlength="10" />
+              <button type="button" id="btn-online-join" class="btn-gold">加入</button>
+            </div>
+            <p style="margin-top:4px;">會自動用你最頂輸入的名字入房，房主無須代為更改名稱！</p>
+          </div>
+        </div>
+      </div>
+
+        <div class="setup-actions">
+          <button id="btn-start-game" class="btn-gold btn-lg">✊✌️🖐️ 猜拳定先後手（開局）</button>
+          <button type="button" id="btn-setup-back" class="btn-outline btn-lg setup-back-btn">← 返回主頁</button>
+        </div>
+        <div id="setup-pool-summary" class="setup-pool-summary"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONLINE MULTIPLAYER WAITING LOBBY OVERLAY -->
+  <div id="online-lobby-overlay" class="overlay">
+    <div class="age-modal" id="online-lobby-body"></div>
+  </div>
+
+  <!-- PRE-GAME ROCK-PAPER-SCISSORS FIRST-PLAYER DUEL OVERLAY (猜拳定先後手!) -->
+  <div id="rps-overlay" class="overlay">
+    <div class="rps-modal" id="rps-modal-body"></div>
+  </div>
+
+  <!-- WONDER DRAFT OVERLAY -->
+  <div id="draft-overlay" class="overlay">
+    <div class="draft-modal">
+      <div class="draft-header">
+        <div>
+          <span class="setup-badge" id="draft-round-badge">奇蹟輪抽 · 第一輪</span>
+          <h2 id="draft-prompt">輪到 玩家一 選擇奇蹟</h2>
+        </div>
+        <div class="draft-counts" id="draft-counts"></div>
+      </div>
+      <div id="draft-spotlight" class="draft-spotlight hidden"></div>
+      <div id="draft-confirm-bar" class="draft-confirm-bar hidden"></div>
+      <div class="draft-pool" id="draft-pool"></div>
+      <div id="draft-roster-inspect" class="draft-roster-inspect hidden"></div>
+      <div class="draft-rosters">
+        <div class="roster-col">
+          <h4 id="draft-p1-title">玩家一已選奇蹟（點擊查效果）</h4>
+          <div id="draft-p1-list" class="mini-wonder-row"></div>
+        </div>
+        <div class="roster-col">
+          <h4 id="draft-p2-title">玩家二已選奇蹟（點擊查效果）</h4>
+          <div id="draft-p2-list" class="mini-wonder-row"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD ACTION POPOVER MODAL -->
+  <div id="action-overlay" class="overlay">
+    <div class="action-modal" id="action-modal-body"></div>
+  </div>
+
+  <!-- GENERIC CHOICE / EFFECT MODAL (Progress, Divinity, Senate, Discard Build, Destroy) -->
+  <div id="choice-overlay" class="overlay">
+    <div class="choice-modal" id="choice-modal-body"></div>
+  </div>
+
+  <!-- RULES & LOG MODAL -->
+  <div id="info-overlay" class="overlay">
+    <div class="info-modal">
+      <button id="btn-close-info" class="modal-close">✕</button>
+      <div id="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- EPIC CODEX CARD DETAIL ZOOM MODAL (Closes independently on Esc / Backdrop click) -->
+  <div id="codex-detail-overlay" class="overlay codex-detail-overlay" aria-hidden="true">
+    <div class="codex-detail-modal" id="codex-detail-modal" role="dialog" aria-modal="true" aria-label="卡牌詳情賞析">
+      <button type="button" id="btn-close-codex-detail" class="modal-close" title="關閉賞析視窗 (Esc)" aria-label="關閉賞析視窗">✕</button>
+      <div id="codex-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- VICTORY / SCOREBOARD MODAL -->
+  <div id="victory-overlay" class="overlay">
+    <div class="victory-modal" id="victory-modal-body"></div>
+  </div>
+
+  <!-- ERA TRANSITION CEREMONY OVERLAY -->
+  <div id="age-overlay" class="overlay">
+    <div class="age-modal" id="age-modal-body"></div>
+  </div>
+
+  <!-- PASS & PLAY PRIVACY CURTAIN OVERLAY -->
+  <div id="veil-overlay" class="overlay veil-overlay">
+    <div class="veil-modal" id="veil-modal-body"></div>
+  </div>
+
+  <!-- MOBILE QUICK MENU OVERLAY -->
+  <div id="menu-overlay" class="overlay">
+    <div class="menu-modal" id="menu-modal-body"></div>
+  </div>
+
+  <!-- AI ACTION SPOTLIGHT SHOWCASE -->
+  <div id="ai-spotlight" class="ai-spotlight hidden"></div>
+
+  <!-- NON-BLOCKING PROMINENT "YOUR TURN!" FLASH RIBBON -->
+  <div id="your-turn-flash" class="your-turn-flash hidden" aria-live="polite"></div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- INSTANT 0ms RICH HOVER INSPECTOR POPOVER -->
+  <div id="card-hover-tip" class="hover-tip hidden" aria-hidden="true"></div>
+
+  <!-- MAIN GAME SHELL -->
+  <div class="game-shell">
+    <!-- STICKY TOP SHELL: HEADER + TABLET/MOBILE DUAL PLAYER SUMMARY / CAPSULE HUD -->
+    <div class="top-sticky-shell" id="top-sticky-shell">
+      <!-- SLIM UNIFIED SINGLE-ROW TOP HEADER: ALL SETTINGS + MERGED ONLINE ROOM STATUS -->
+      <header class="top-bar">
+        <div class="top-left">
+          <div class="turn-pill" id="turn-pill">
+            <span class="age-tag" id="age-tag">時代 I</span>
+            <span class="turn-player" id="turn-player">輪到：玩家一</span>
+            <span class="game-elapsed-clock" id="game-elapsed-clock" title="整場遊戲累計時間"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg> 00:00</span>
+            <button type="button" id="btn-mobile-menu" class="btn-sm mobile-menu-trigger"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> 選單</button>
+          </div>
+          <div id="online-status-bar" class="online-status-bar hidden"></div>
+        </div>
+        <div class="top-btns desktop-top-btns">
+          <button id="btn-undo" class="btn-sm undo-btn hidden" title="悔棋退回上一步（翻開新蓋牌或觸發隨機事件後將自動鎖定）" disabled><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> 悔棋</button>
+          <button id="btn-show-discard" class="btn-sm"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> 棄牌 <span id="discard-count-badge">(0)</span></button>
+          <button id="btn-show-log" class="btn-sm"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/><path d="M10 8h6M10 12h6M10 16h4"/></svg> 戰報</button>
+          <button id="btn-show-rules" class="btn-sm"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5zM22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5A2.5 2.5 0 0 1 22 22V5.5z"/></svg> 說明／圖鑑</button>
+          <button id="btn-show-changelog" class="btn-sm" title="查看版本更新紀錄"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg> v14.7</button>
+          <select id="sel-ai-speed" class="btn-sm" title="調整 AI 行動演示節奏">
+            <option value="manual" selected>AI 手動確認</option>
+            <option value="slow">AI 3.5秒慢速</option>
+            <option value="normal">AI 2.2秒標準</option>
+          </select>
+          <button id="btn-toggle-bgm" class="btn-sm" title="開關背景音樂" aria-label="開關背景音樂"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+          <button id="btn-toggle-sfx" class="btn-sm" title="開關遊戲音效" aria-label="開關遊戲音效"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg></button>
+          <button id="btn-audio-mixer" class="btn-sm" title="調整音樂與音效音量"><svg class="ui-svg-ico ico-gold" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg> 音量</button>
+          <button id="btn-new-game" class="btn-sm danger"><svg class="ui-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> 重開</button>
+        </div>
+
+        <!-- NON-BLOCKING INLINE PEEK-RETURN BAR (Sits cleanly inside Top Bar — NEVER covers Pyramid cards on Desktop or Mobile!) -->
+        <div id="choice-peek-bar" class="choice-peek-bar hidden">
+          <span id="choice-peek-label">👁️ 正在檢視全局板塊（暫停決策中）</span>
+          <button type="button" id="choice-peek-pill" class="btn-gold choice-peek-return-btn">📋 返回繼續做決定 →</button>
+        </div>
+      </header>
+
+      <!-- TABLET (680-1049px) SIDE-BY-SIDE SUMMARY CARDS / MOBILE (<=679px) PERMANENT DUAL CAPSULE BAR -->
+      <div id="mobile-dual-hud" class="mobile-dual-hud"></div>
+    </div>
+
+    <!-- BACKDROP FOR TABLET EXPANDED CITY PANEL & MOBILE BOTTOM CITY DRAWER -->
+    <div id="city-drawer-backdrop" class="city-drawer-backdrop" aria-hidden="true"></div>
+
+    <!-- MAIN 3-COLUMN ARENA -->
+    <div class="arena-grid">
+      <!-- PLAYER 1 CITY DASHBOARD -->
+      <aside class="city-panel p1-panel" id="panel-p0"></aside>
+
+      <!-- CENTER: PINNED STATUS HUD + INDEPENDENTLY SCROLLABLE PUBLIC BOARD & PYRAMID -->
+      <main class="center-board" id="center-board">
+        <div class="center-sticky-hud" id="center-sticky-hud">
+          <div id="online-version-warning" class="online-version-warning hidden" role="alert"></div>
+          <div id="center-turn-hud" class="center-turn-hud hidden"></div>
+          <div id="spectator-control-bar" class="spectator-control-bar hidden"></div>
+          <div id="last-move-banner" class="last-move-banner hidden" title="點擊定位並高亮最新變動格位"></div>
+        </div>
+        <div id="threat-alert-bar" class="threat-alert-bar hidden"></div>
+        <div id="ai-thought-banner" class="ai-thought-banner hidden"></div>
+
+        <!-- UNIFIED INTERLOCKED BOARD: TOP PANTHEON FAN + PROGRESS TOKENS + MILITARY + BOTTOM INVERTED SENATE FAN + INTEGRATED HYPOGEUM BAR -->
+        <section id="grand-board" class="grand-board">
+          <button type="button" id="grand-board-toggle-pill" class="grand-board-toggle-pill" title="點擊收摺／展開主盤（收摺時僅保留精簡單行摘要）"></button>
+          <div id="grand-board-top" class="grand-board-inner">
+            <!-- TOP: UPWARD SEMICIRCULAR FAN PANTHEON -->
+            <div id="pantheon-bar" class="pantheon-wing hidden">
+              <div class="pantheon-fan-wrap" id="pantheon-fan-wrap">
+                <div class="pantheon-fan-scale-box" id="pantheon-fan-scale-box">
+                  <div class="pantheon-fan-stage" id="pantheon-fan-stage"></div>
+                </div>
+              </div>
+            </div>
+            <!-- PHYSICAL JIGSAW INTERLOCK SEAM: PANTHEON <-> MILITARY -->
+            <div id="seam-pantheon-mil" class="board-interlock-seam seam-top hidden" aria-hidden="true">
+              <svg viewBox="0 0 720 22" preserveAspectRatio="none" class="interlock-svg">
+                <defs>
+                  <linearGradient id="seamBronzeTop" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8a5e14"/>
+                    <stop offset="25%" stop-color="#f2cb6e"/>
+                    <stop offset="50%" stop-color="#c9942d"/>
+                    <stop offset="75%" stop-color="#f2cb6e"/>
+                    <stop offset="100%" stop-color="#8a5e14"/>
+                  </linearGradient>
+                </defs>
+                <!-- Pantheon top bevel dropping interlocking puzzle tongues into Military plate -->
+                <path d="M 0 0 L 720 0 L 720 11 L 560 11 C 546 11 548 20 528 20 C 508 20 510 11 496 11 L 392 11 C 378 11 382 21 360 21 C 338 21 342 11 328 11 L 224 11 C 210 11 212 20 192 20 C 172 20 174 11 160 11 L 0 11 Z" fill="#1b1230"/>
+                <!-- Military lower bevel receiving the puzzle tongues -->
+                <path d="M 0 11 L 160 11 C 174 11 172 20 192 20 C 212 20 210 11 224 11 L 328 11 C 342 11 338 21 360 21 C 382 21 378 11 392 11 L 496 11 C 510 11 508 20 528 20 C 548 20 546 11 560 11 L 720 11 L 720 22 L 0 22 Z" fill="#461914"/>
+                <!-- Gilded interlocking puzzle seam outline & bronze clasps -->
+                <path d="M 0 11 L 160 11 C 174 11 172 20 192 20 C 212 20 210 11 224 11 L 328 11 C 342 11 338 21 360 21 C 382 21 378 11 392 11 L 496 11 C 510 11 508 20 528 20 C 548 20 546 11 560 11 L 720 11" fill="none" stroke="url(#seamBronzeTop)" stroke-width="2.4"/>
+                <circle cx="192" cy="14" r="3" fill="#d4b06a" stroke="#3a2510" stroke-width="1"/>
+                <circle cx="360" cy="14" r="3.6" fill="#d4b06a" stroke="#3a2510" stroke-width="1.2"/>
+                <circle cx="528" cy="14" r="3" fill="#d4b06a" stroke="#3a2510" stroke-width="1"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- PROGRESS TOKENS SHELF (Authentic Centered Engraved Medallion Rail Above Military Track!) -->
+          <div class="progress-widget board-progress-tray" id="progress-widget">
+            <div class="progress-row" id="progress-row"></div>
+          </div>
+
+          <!-- MIDDLE: PHYSICAL MILITARY CONFLICT TRACK -->
+          <div class="military-widget" id="military-widget">
+            <div class="mil-labels">
+              <span class="p1-color" id="mil-p1-lbl">🏰 玩家一首都 (-9)</span>
+              <span class="mil-center-title" id="mil-status-pill">戰線 0</span>
+              <span class="p2-color" id="mil-p2-lbl">(+9) 玩家二首都 🏰</span>
+            </div>
+            <div class="mil-track-stage" id="mil-track-stage">
+              <div class="mil-road-rail" aria-hidden="true">
+                <div class="mil-conquer-ribbon" id="mil-conquer-ribbon"></div>
+              </div>
+              <div class="mil-flag-pawn" id="mil-flag-pawn" aria-hidden="true"></div>
+              <div class="mil-track" id="mil-track"></div>
+            </div>
+            <div class="mil-zones" id="mil-zones"></div>
+          </div>
+
+          <div id="grand-board-bottom" class="grand-board-inner">
+            <!-- PHYSICAL JIGSAW INTERLOCK SEAM: MILITARY <-> SENATE -->
+            <div id="seam-mil-senate" class="board-interlock-seam seam-bottom hidden" aria-hidden="true">
+              <svg viewBox="0 0 720 22" preserveAspectRatio="none" class="interlock-svg">
+                <defs>
+                  <linearGradient id="seamBronzeBot" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8a5e14"/>
+                    <stop offset="25%" stop-color="#f2cb6e"/>
+                    <stop offset="50%" stop-color="#c9942d"/>
+                    <stop offset="75%" stop-color="#f2cb6e"/>
+                    <stop offset="100%" stop-color="#8a5e14"/>
+                  </linearGradient>
+                </defs>
+                <!-- Military upper edge -->
+                <path d="M 0 0 L 720 0 L 720 11 L 560 11 C 546 11 548 2 528 2 C 508 2 510 11 496 11 L 392 11 C 378 11 382 1 360 1 C 338 1 342 11 328 11 L 224 11 C 210 11 212 2 192 2 C 172 2 174 11 160 11 L 0 11 Z" fill="#32100d"/>
+                <!-- Roman Senate dark obsidian marble tongues locking upward into Military plate -->
+                <path d="M 0 11 L 160 11 C 174 11 172 2 192 2 C 212 2 210 11 224 11 L 328 11 C 342 11 338 1 360 1 C 382 1 378 11 392 11 L 496 11 C 510 11 508 2 528 2 C 548 2 546 11 560 11 L 720 11 L 720 22 L 0 22 Z" fill="#1b1612"/>
+                <!-- Gilded interlocking puzzle seam outline & bronze clasps -->
+                <path d="M 0 11 L 160 11 C 174 11 172 2 192 2 C 212 2 210 11 224 11 L 328 11 C 342 11 338 1 360 1 C 382 1 378 11 392 11 L 496 11 C 510 11 508 2 528 2 C 548 2 546 11 560 11 L 720 11" fill="none" stroke="url(#seamBronzeBot)" stroke-width="2.4"/>
+                <circle cx="192" cy="8" r="3" fill="#d4b06a" stroke="#3a2510" stroke-width="1"/>
+                <circle cx="360" cy="8" r="3.6" fill="#d4b06a" stroke="#3a2510" stroke-width="1.2"/>
+                <circle cx="528" cy="8" r="3" fill="#d4b06a" stroke="#3a2510" stroke-width="1"/>
+              </svg>
+            </div>
+            <!-- BOTTOM: INVERTED DOWNWARD SEMICIRCULAR FAN ROMAN SENATE -->
+            <div id="senate-board" class="senate-wing hidden">
+              <div class="senate-fan-wrap" id="senate-fan-wrap">
+                <div class="senate-fan-scale-box" id="senate-fan-scale-box">
+                  <div class="senate-fan-stage" id="senate-fan-stage"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div id="mobile-pyramid-bar" class="mobile-pyramid-bar">
+          <button type="button" id="btn-mobile-zoom" class="btn-sm">🔍 放大 100% 細看</button>
+        </div>
+        <div class="pyramid-wrap" id="pyramid-wrap">
+          <div id="pyramid-top-bar" class="pyramid-top-bar hidden"></div>
+          <div id="pyramid-scale-box" class="pyramid-scale-box">
+            <div id="pyramid-stage" class="pyramid-stage"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- PLAYER 2 CITY DASHBOARD -->
+      <aside class="city-panel p2-panel" id="panel-p1"></aside>
+    </div>
+
+    <!-- MOBILE BOTTOM THUMB NAVIGATION BAR (Clean 3-Tab Layout!) -->
+    <nav id="mobile-nav" class="mobile-nav" aria-label="手機分頁導覽">
+      <button type="button" class="mnav-btn active" data-mtab="pyramid">
+        <span class="mnav-ico">🏛️</span><span>主戰場（全盤）</span>
+      </button>
+      <button type="button" class="mnav-btn" data-mtab="p0">
+        <span class="mnav-ico">🔵</span><span id="mnav-p0-lbl">玩家一</span>
+      </button>
+      <button type="button" class="mnav-btn" data-mtab="p1">
+        <span class="mnav-ico">🔴</span><span id="mnav-p1-lbl">玩家二</span>
+      </button>
+    </nav>
+  </div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/oil_images.js"></script>
+  <script defer src="js/art.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/ai.js"></script>
+  <script defer src="js/net.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/ui.js"></script>
+</body>
+</html>
